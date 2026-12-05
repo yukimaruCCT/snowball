@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnowBall for teamCCT 公式マニュアル (v0.15.0)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-sub: #161b22;
+    --bg-card: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.14);
+    --red: #f85149;
+    --red-soft: rgba(248, 81, 73, 0.14);
+    --gold: #e3b341;
+    --gold-soft: rgba(227, 179, 65, 0.14);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f6f8fa;
+    --bg-sub: #ffffff;
+    --bg-card: #ffffff;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --text-muted: #656d76;
+    --accent: #0969da;
+    --accent-soft: rgba(9, 105, 218, 0.1);
+    --green: #1a7f37;
+    --green-soft: rgba(26, 127, 55, 0.1);
+    --red: #cf222e;
+    --red-soft: rgba(207, 34, 46, 0.1);
+    --gold: #9a6700;
+    --gold-soft: rgba(154, 103, 0, 0.1);
+    --shadow: 0 4px 16px rgba(31, 35, 40, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    background: var(--bg-sub);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transition: transform 0.25s ease;
+  }
+  .sidebar-header {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .search-box {
+    margin-top: 12px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .search-box input:focus {
+    border-color: var(--accent);
+  }
+  .nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 12px 10px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .nav-list li { margin-bottom: 4px; }
+  .nav-list a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .nav-list a:hover {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  .nav-list a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .theme-btn {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  /* Mobile Header */
+  .mobile-bar {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    background: var(--bg-sub);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 90;
+  }
+  .menu-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  /* Main Content */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 36px 44px 80px;
+    max-width: 1080px;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--bg-sub), var(--bg-card));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .pill {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  section.chapter {
+    margin-bottom: 44px;
+    scroll-margin-top: 24px;
+  }
+  .chapter-title {
+    font-size: 1.38rem;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chapter-num {
+    background: var(--accent);
+    color: #0b111a;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 1.08rem;
+    color: var(--accent);
+  }
+  .card p { margin: 0 0 10px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-sub);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+
+  .callout {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    font-size: 0.92rem;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .callout.warn {
+    border-left-color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .callout.danger {
+    border-left-color: var(--red);
+    background: var(--red-soft);
+  }
+  .callout.ok {
+    border-left-color: var(--green);
+    background: var(--green-soft);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: Consolas, monospace;
+  }
+  .b-blue { background: var(--accent-soft); color: var(--accent); }
+  .b-green { background: var(--green-soft); color: var(--green); }
+  .b-red { background: var(--red-soft); color: var(--red); }
+  .b-gold { background: var(--gold-soft); color: var(--gold); }
+
+  .diagram-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Meiryo", sans-serif; }
+
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-size: 0.86em;
+  }
+
+  .hidden-by-search { display: none !important; }
+  #searchStatus {
+    display: none;
+    margin-bottom: 18px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-bar { display: flex; }
+    .main { margin-left: 0; padding: 74px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-bar">
+  <button class="menu-btn" onclick="toggleSidebar()">☰ 目次</button>
+  <strong>SnowBall v0.15.0</strong>
+  <button class="theme-btn" onclick="toggleTheme()">テーマ切替</button>
+</div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="brand">SnowBall <span class="brand-badge">v0.15.0</span></div>
+    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">for teamCCT / MT5 裁量・半自動統合EA</div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="機能・ボタン名で検索..." oninput="filterDocs()">
+    </div>
+  </div>
+  <ul class="nav-list" id="navList">
+    <li><a href="#sec-intro">1. はじめに・導入と認証</a></li>
+    <li><a href="#sec-layout">2. 画面構成とパネル一覧</a></li>
+    <li><a href="#sec-order">3. Orderパネル（手動ライン発注）</a></li>
+    <li><a href="#sec-pos">4. Positionパネル（一括管理・同期）</a></li>
+    <li><a href="#sec-scen">5. Scenarioパネル・自動ライン提案</a></li>
+    <li><a href="#sec-disp">6. Displayパネル・指標・Discord</a></li>
+    <li><a href="#sec-faq">7. トラブルシューティング</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <span>© 2026 yukimaru[CCT]</span>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀ ライト</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="hero">
+    <h1>SnowBall for teamCCT 取扱説明書</h1>
+    <p>許容リスクからの自動ロット計算、3本ラインドラッグ発注、平均建値ベースのポジション一括管理、そしてワンクリックのライン自動提案を備えた半自動待ち伏せシナリオを1つに統合した MT5 専用トレード支援ツール。</p>
+    <div class="pill-row">
+      <span class="pill">対応: MetaTrader 5</span>
+      <span class="pill">口座通貨: JPY / USD / USC 自動対応</span>
+      <span class="pill">複数チャート代表同期対応</span>
+      <span class="pill">v0.15.0: TL・フィボ自動ライン提案</span>
+    </div>
+  </div>
+
+  <div id="searchStatus"></div>
+
+  <!-- 1. はじめに・導入と認証 -->
+  <section class="chapter" id="sec-intro">
+    <h2 class="chapter-title"><span class="chapter-num">CH.1</span>はじめに・導入と認証設定</h2>
+
+    <div class="card">
+      <h3>1-1. インストールとMT5の事前許可</h3>
+      <ol>
+        <li>MT5上部の <strong>「ファイル」→「データフォルダを開く」</strong> をクリックし、<code>MQL5\Experts\</code> フォルダ内に <code>SnowBall.ex5</code> を配置します。</li>
+        <li>MT5上部の <strong>「ツール」→「オプション」→「エキスパートアドバイザ」</strong> タブを開き、以下にチェックを入れます。
+          <ul>
+            <li><strong>アルゴリズム取引を許可する</strong>（必須：発注・決済・SL/TP変更に必要）</li>
+            <li><strong>DLLの使用を許可する</strong>（推奨：ワンクリック自動アップデート・Webマニュアル自動起動に必要）</li>
+            <li><strong>WebRequestを許可するURLリスト</strong>（Discord通知を使う場合は <code>https://discord.com</code> を追加）</li>
+          </ul>
+        </li>
+        <li>MT5上部の <strong>「アルゴリズム取引」ボタンが緑色（ON）</strong> になっていることを確認し、チャートへ <code>SnowBall</code> をドラッグ＆ドロップします。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>1-2. F7設定画面（パラメータ）と非破壊ロック</h3>
+      <p>チャート上で <code>F7</code> キーを押すと設定画面が開きます。日常の数値変更はチャート上のパネルから直接操作でき、自動保存されます。</p>
+      <table>
+        <thead>
+          <tr><th>項目名</th><th>役割・推奨設定</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>LicensePassword</code></td><td>配布されたライセンスパスワードを入力します。一度認証を通過すると有効期限までは口座内に記憶されるため、別のチャートや時間足変更時の再入力は不要です。</td></tr>
+          <tr><td><code>InpUSDJPYSymbol</code></td><td>外貨口座やクロス円以外のロット計算時に参照するドル円シンボル名（例: <code>USDJPY</code> / <code>USDJPYm</code>）。起動時に自動取得します。</td></tr>
+          <tr><td><code>Econ_Importance_Rank</code></td><td>チャート右上に表示する経済指標の重要度（高★5のみ / 中★3以上 / すべて表示）。</td></tr>
+          <tr><td><code>Base_Magic_Number</code></td><td>EAの基準マジックナンバー（初期値 <code>202600</code>）。自動で <strong>+1:手動発注 / +2:Lシナリオ / +3:Sシナリオ</strong> に分離されます。</td></tr>
+          <tr><td><code>Extra_Magic_Numbers</code></td><td>他EAのポジションも一緒に管理したい場合、カンマ区切りでマジックナンバーを指定します。</td></tr>
+          <tr><td><code>DiscordWebhookURL</code></td><td>DiscordチャンネルのWebhook URLを設定すると、約定・決済・建値移動・通知ライン到達・スクショを自動送信できます。</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn">
+        <strong>非破壊ロックについて：</strong> 未認証または有効期限切れの場合、新規発注・自動建値・シナリオ監視は安全のためロックされますが、<strong>Displayパネル機能（時計・スプレッド・指標・通知ライン・透かし・更新確認）は制限なく利用可能</strong> です。
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 画面構成とパネル一覧 -->
+  <section class="chapter" id="sec-layout">
+    <h2 class="chapter-title"><span class="chapter-num">CH.2</span>画面構成とパネル一覧</h2>
+
+    <div class="card">
+      <h3>チャート上のUI配置マップ</h3>
+      <p>チャート左下の<strong>パネル切替バー</strong>から、使いたい機能だけを表示できます。<code>L scenario</code> または <code>S scenario</code> の設定パネルを開いている間は、画面が重ならないよう <code>Order</code> と <code>Position</code> パネルは自動で一時退避します。</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 760 360" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="752" height="352" rx="10" fill="#0b0f14" stroke="#30363d" stroke-width="2"/>
+          <!-- Top Left -->
+          <rect x="18" y="18" width="250" height="115" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="30" y="40" fill="#38bdf8" font-size="13" font-weight="bold">左上：Order / Scenario 設定パネル</text>
+          <text x="30" y="62" fill="#e6edf3" font-size="11">・ロット自動計算＆3本ライン発注</text>
+          <text x="30" y="80" fill="#e6edf3" font-size="11">・L/S半自動シナリオ設定（閉じて監視稼働）</text>
+          <text x="30" y="98" fill="#8b949e" font-size="10">※監視稼働中はコンパクトな監視バーに表示切替</text>
+
+          <!-- Top Right -->
+          <rect x="520" y="18" width="222" height="105" rx="8" fill="#161b22" stroke="#e3b341" stroke-width="1.5"/>
+          <text x="532" y="40" fill="#e3b341" font-size="13" font-weight="bold">右上：ライセンス ＆ 重要指標</text>
+          <text x="532" y="62" fill="#e6edf3" font-size="11">・バージョン / 有効期限 / 更新通知</text>
+          <text x="532" y="80" fill="#e6edf3" font-size="11">・Discord手動「スクショ送信」ボタン</text>
+          <text x="532" y="98" fill="#e6edf3" font-size="11">・24h以内の重要経済指標（JST表示）</text>
+
+          <!-- Center -->
+          <text x="380" y="185" text-anchor="middle" fill="#30363d" font-size="28" font-weight="bold">USDJPY M15 (透かし)</text>
+          <rect x="435" y="198" width="165" height="58" rx="6" fill="#161b22" stroke="#3fb950" stroke-dasharray="4 3"/>
+          <text x="445" y="217" fill="#e3b341" font-size="11" font-weight="bold">現在足：時計 / S:スプレッド</text>
+          <text x="445" y="236" fill="#f85149" font-size="11" font-weight="bold">M30確定10分前カウントダウン</text>
+
+          <!-- Bottom Left -->
+          <rect x="18" y="165" width="220" height="135" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="30" y="187" fill="#3fb950" font-size="13" font-weight="bold">左下：Position 管理パネル</text>
+          <text x="30" y="208" fill="#e6edf3" font-size="11">・AUTO BE / AUTO SL / 一括建値</text>
+          <text x="30" y="226" fill="#e6edf3" font-size="11">・一括TP/SL・一括決済・有利順除外</text>
+          <text x="30" y="244" fill="#e6edf3" font-size="11">・管理対象切替(標準/手動/Lｼﾅ/Sｼﾅ)</text>
+          <text x="30" y="262" fill="#8b949e" font-size="10">・複数チャート自動同期ステータス</text>
+
+          <!-- Bottom Toggle Bar -->
+          <rect x="18" y="312" width="365" height="30" rx="6" fill="#1c2128" stroke="#8b949e"/>
+          <text x="28" y="331" fill="#e6edf3" font-size="11" font-weight="bold">[Order] [Position] [L scenario] [S scenario] [Display] [OCO]</text>
+
+          <!-- Bottom Right -->
+          <rect x="470" y="282" width="272" height="60" rx="8" fill="#161b22" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="482" y="303" fill="#38bdf8" font-size="12" font-weight="bold">右下：Display パネル ＆ 通知メッセージ</text>
+          <text x="482" y="323" fill="#e6edf3" font-size="10">透かし / M30 / ｽﾌﾟﾚｯﾄﾞ / 時計 / 指標 / 履歴線 / 通知線 / 説明書Web</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Orderパネル -->
+  <section class="chapter" id="sec-order">
+    <h2 class="chapter-title"><span class="chapter-num">CH.3</span>Orderパネル（ロット自動計算＆ライン発注）</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>3-1. リスク計算モード（3種類）</h3>
+        <ul>
+          <li><span class="badge b-blue">金額指定</span>：1トレードの許容損失額を指定します。外貨口座（USD / USC）では右隣の <code>[円換算]</code> ボタンをONにすると日本円入力で自動換算できます。</li>
+          <li><span class="badge b-blue">資金 %</span>：有効証拠金に対する損失割合（例：<code>1.0%</code>）から自動計算します。</li>
+          <li><span class="badge b-blue">固定ロット</span>：指定したロット数でそのまま発注し、想定損失額を画面下に表示します。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>3-2. 基準モードの使い分け</h3>
+        <ul>
+          <li><span class="badge b-blue">シナリオ基準</span>：<strong>Entry（青）・SL（赤）・TP（緑）の3本ライン</strong>を表示します。
+            <ul>
+              <li><code>指値</code>：Entry価格に指値・逆指値（Limit / Stop）を予約発注。</li>
+              <li><code>有利時成行</code>：現在価格がEntryより有利なら即成行、不利なら指値予約。</li>
+              <li><code>成行</code>：現在レートで即成行発注（SL/TP位置は固定）。</li>
+              <li><code>TP自動:ON/OFF</code>：ONならRR比からTPを自動計算、OFFなら緑ラインを自由ドラッグして実測RRを確認できます。</li>
+            </ul>
+          </li>
+          <li><span class="badge b-green">RR基準</span>：現在レートを起点に <strong>SL（赤）とTP（緑）の2本ライン</strong>を表示し、RR比に合わせてリアルタイム追従して成行発注します。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Positionパネル -->
+  <section class="chapter" id="sec-pos">
+    <h2 class="chapter-title"><span class="chapter-num">CH.4</span>Positionパネル（一括管理＆複数チャート同期）</h2>
+
+    <div class="card">
+      <h3>4-1. 注文ルート別フィルタと黄色対象線</h3>
+      <p>パネル下部の <code>[標準]</code> <code>[手動]</code> <code>[Lｼﾅ]</code> <code>[Sｼﾅ]</code> トグルで、一括管理・自動BEの対象にするポジションを個別にON/OFFできます。</p>
+      <ul>
+        <li>OFFにしたルートのポジションは <code>対象外: N件</code> と表示され、一括決済やAUTO BEから完全に保護されます。</li>
+        <li><code>[対象線(黄): ON]</code> にすると、管理対象ポジションの建値に<strong>マウス貫通の黄色点線</strong>が表示され、一目で識別できます。</li>
+      </ul>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>4-2. 建値移動・トレール・一括決済</h3>
+        <ul>
+          <li><span class="badge b-green">AUTO BE (p)</span>：指定pips以上の含み益で、自動的にSLを建値（＋オフセットpips）へ移動します。</li>
+          <li><span class="badge b-green">AUTO SL (p)</span>：第1枠のpips到達で、SLを第2枠の利益確保ラインへ引き上げます（<strong>AUTO BE と同時稼働可能</strong>）。</li>
+          <li><span class="badge b-blue">ALL BE (p)</span>：手動ワンクリックで一括建値移動（含み損側は建値にTPを設定）。</li>
+          <li><span class="badge b-gold">平均建値除外数</span>：複数ポジション保有時、含み益が大きい順に指定件数を除外して平均建値を計算できます（<code>平均建値除外を反映: ON</code> で決済時も保護可能）。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>4-3. 複数チャート同時稼働の安全同期</h3>
+        <p>同じ通貨ペア・同じ管理対象設定のチャートを複数枚開いている場合、SnowBallが自動で <strong>代表1枚（<code>[同期中: 代表稼働]</code>）</strong> を選出します。</p>
+        <ul>
+          <li>設定変更（TP/SL幅やAUTO BEのON/OFF）は全チャートへリアルタイム同期されます。</li>
+          <li>自動BE・自動SLの執行やDiscord約定通知は代表1枚のみが行うため、<strong>注文変更の競合や通知の二重送信は一切起きません</strong>。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Scenarioパネル -->
+  <section class="chapter" id="sec-scen">
+    <h2 class="chapter-title"><span class="chapter-num">CH.5</span>Scenarioパネル ＆ 自動ライン提案</h2>
+
+    <div class="card">
+      <h3>5-1. 半自動待ち伏せシナリオの流れ</h3>
+      <p><code>L scenario</code>（買い）と <code>S scenario</code>（売り）は完全に独立して同時に待ち伏せ設定できます。ライン配置後に <strong><code>▶ 監視スタート</code></strong> を押すと、パネルが自動で閉じてラインがロックされ、監視が始まります。</p>
+      <ol>
+        <li><strong>Phase 0：セットアップ待機（任意）</strong> — <code>ｾｯﾄｱｯﾌﾟ: 水平線 / TL</code> を設定した場合、まず押し目・戻り目ライン（黄色）への到達を待ちます。</li>
+        <li><strong>Phase 1：トリガー監視</strong> — トリガーライン（水平線 or 斜めTL）の突破を「ヒゲ即時」または「確定足実体」で監視します。</li>
+        <li><strong>Phase 2：リテスト待機（任意）</strong> — <code>ｴﾝﾄﾘｰ</code> を <code>実体半値</code> または <code>TL裏ﾀｯﾁ</code> にすると、ブレイク確定後の押し・戻りを待ってから自動発注します。</li>
+      </ol>
+      <div class="callout ok">
+        <strong>OCO（往復ビンタ防止）：</strong> LとSの両方を監視稼働させると左下バーの <code>OCO</code> ボタンが有効になります。<code>OCO:ON</code> にしておくと、片方が約定した瞬間に反対側のシナリオを自動キャンセルします。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>5-2. 【v0.15.0 新機能】ワンクリック自動ライン提案（ZZ配置）</h3>
+      <p>パネル上部の <span class="badge b-blue">ZZ配置:61.8%</span> ボタンを押すと、現在のチャート形状をもとに<strong>トレンドライン（TL）・フィボナッチ水準のセットアップ線・損切り（SL）・崩壊ライン</strong>を機械的に自動配置します。</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 720 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="716" height="226" rx="8" fill="#0b0f14" stroke="#30363d"/>
+          <!-- Price Wave -->
+          <polyline points="50,185 210,45 360,165 445,95 510,135" fill="none" stroke="#8b949e" stroke-width="2"/>
+          <circle cx="210" cy="45" r="5" fill="#e3b341"/>
+          <text x="210" y="32" text-anchor="middle" fill="#e3b341" font-size="11" font-weight="bold">高値起点 (0% / 崩壊ライン)</text>
+          <circle cx="360" cy="165" r="5" fill="#e3b341"/>
+          <text x="360" y="183" text-anchor="middle" fill="#e3b341" font-size="11" font-weight="bold">安値起点 (100%)</text>
+          <circle cx="445" cy="95" r="5" fill="#38bdf8"/>
+          <text x="455" y="84" fill="#38bdf8" font-size="11" font-weight="bold">直近の節目</text>
+
+          <!-- Trigger TL -->
+          <line x1="210" y1="45" x2="640" y2="136" stroke="#38bdf8" stroke-width="2"/>
+          <text x="645" y="140" fill="#38bdf8" font-size="11" font-weight="bold">トリガーTL</text>
+
+          <!-- Fibo Setup -->
+          <line x1="210" y1="119" x2="640" y2="119" stroke="#e3b341" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="645" y="116" fill="#e3b341" font-size="11" font-weight="bold">セットアップ (61.8%)</text>
+
+          <!-- SL Line -->
+          <line x1="210" y1="196" x2="640" y2="196" stroke="#f85149" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="645" y="200" fill="#f85149" font-size="11" font-weight="bold">損切り(SL)</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li><strong>あくまで機械的なライン提案：</strong> 毎回ゼロからラインを引く手間を省くための「たたき台」として配置されます。自動配置された各ラインはマウスで自由にドラッグできるため、<strong>ご自身の相場観に合わせて微調整してから「監視スタート」を押す</strong>使い方がおすすめです。</li>
+        <li><strong>フィボ比率の切替：</strong> ボタンを押すたびに <code>61.8%</code> → <code>50.0%</code> → <code>38.2%</code> の順で切り替わり、セットアップ水平線の位置を再提案します。</li>
+        <li><strong>相場状況に応じた自動調整：</strong> 押し目・戻り目の待機圏内であれば「フィボ水平線＋トリガーTL」をセットで配置し、すでにフィボ水準を超えている場面では<strong>セットアップを自動でOFFにして「TLブレイクのみ」</strong>をシンプルに提案します。</li>
+        <li><strong>安全制御：</strong> 自動配置を行うと斜めTLの角度ズレを防ぐため <code>ﾋｹﾞ追従</code> は自動で <code>OFF</code> になります。また、監視稼働中（ロック中）は誤上書き防止のためボタンが無効化されます。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>5-3. 安全フィルタ一覧</h3>
+      <table>
+        <thead>
+          <tr><th>フィルタ名</th><th>動作内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>崩壊上 / 崩壊下</code></td><td>想定と逆行・または進行先目標に到達した時点でシナリオを自動キャンセルします（<code>TP連動:ON</code> で利確ラインと同値連動可能）。</td></tr>
+          <tr><td><code>飛防止 (ATR / pips)</code></td><td>指標発表や急騰落でトリガー価格から大きく滑った価格での高値掴み・安値売りを自動見送りします。</td></tr>
+          <tr><td><code>指標停止</code></td><td>設定した重要度以上の経済指標の<strong>前後30分以内</strong>は自動発注を見送ります。</td></tr>
+          <tr><td><code>H1 10分前</code></td><td>毎時50分〜59分（1時間足確定直前のノイズ時間帯）の新規エントリーを停止します。</td></tr>
+          <tr><td><code>ｽﾌﾟﾚｯﾄﾞ / 時間制</code></td><td>指定ポイント以上のスプレッド拡大時や、指定した日本時間（JST）外の発注をブロックします。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. Displayパネル -->
+  <section class="chapter" id="sec-disp">
+    <h2 class="chapter-title"><span class="chapter-num">CH.6</span>Displayパネル・履歴線・Discord連携</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>6-1. チャート補助表示 ＆ 通知ライン</h3>
+        <ul>
+          <li><span class="badge b-green">時計 / ｽﾌﾟﾚｯﾄﾞ / M30警告</span>：現在ローソク足のすぐ横にローカル時刻、リアルタイムスプレッド、30分足確定10分前のカウントダウンを表示します。</li>
+          <li><span class="badge b-green">履歴線</span>：SnowBall経由のトレードについて、エントリー時の<strong>想定SL（赤実線）・想定TP（緑実線）・決済軌跡（点線）</strong>をチャート上に自動描画します。</li>
+          <li><span class="badge b-gold">通知水平線 / 通知斜め線</span>：チャートにアラート用ラインを配置し、価格がタッチするとMT5アラートとDiscord通知（設定時はスクショ付き）を送ります。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>6-2. Discord通知 ＆ ワンクリック更新</h3>
+        <ul>
+          <li>F7設定で <code>DiscordWebhookURL</code> を登録すると、新規約定・決済完了・自動BE/SL・シナリオ状態変化・通知ライン到達を<strong>テキストまたはチャート画像付き</strong>で自動送信できます。</li>
+          <li>画面右上の <code>[スクショ送信]</code> ボタンからいつでも手動で現在のチャート画像を送信できます。</li>
+          <li>新バージョン公開時は右上に <code>★最新版 vX.X.X 公開中！</code> と表示され、Displayパネルの <code>[★更新]</code> ボタンから安全検証（SHA-256照合＋バックアップ退避）付きで自動上書き更新できます。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. トラブルシューティング -->
+  <section class="chapter" id="sec-faq">
+    <h2 class="chapter-title"><span class="chapter-num">CH.7</span>トラブルシューティング・よくある質問</h2>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>症状・メッセージ</th><th>原因と対処法</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>【未認証 / 期限切れ】ロック中と出る</strong></td>
+            <td><code>F7</code> キーで設定を開き、<code>LicensePassword</code> に最新のパスワードを入力して「OK」を押してください。</td>
+          </tr>
+          <tr>
+            <td><strong>発注拒否: 自動売買OFF</strong></td>
+            <td>MT5上部の「アルゴリズム取引」ボタンが赤色（停止）になっています。クリックして緑色にしてください。</td>
+          </tr>
+          <tr>
+            <td><strong>SL/TPが近すぎる・変更スキップ</strong></td>
+            <td>ブローカーが定めるストップレベル（最小値幅）やフリーズレベルの内側にラインがあります。ラインを現在価格から少し離してください。</td>
+          </tr>
+          <tr>
+            <td><strong>Discord送信拒否 (Error 4014 / 4060)</strong></td>
+            <td>MT5の「ツール」→「オプション」→「エキスパートアドバイザ」で <code>WebRequestを許可するURLリスト</code> に <code>https://discord.com</code> を追加してください。</td>
+          </tr>
+          <tr>
+            <td><strong>ZZ配置で「有効な頂点がまだない」と出る</strong></td>
+            <td>直近の高値・安値形成後、トレンドラインを引くための次の節目がまだ確定していません。ローソク足が数本確定するのを待つか、時間足を切り替えてお試しください。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('sb_manual_theme', next);
+    updateThemeButtons(next);
+  }
+  function updateThemeButtons(theme) {
+    const label = theme === 'dark' ? '☀ ライト' : '🌙 ダーク';
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = label;
+  }
+  (function initTheme() {
+    const saved = localStorage.getItem('sb_manual_theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', saved);
+      updateThemeButtons(saved);
+    }
+  })();
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+  document.querySelectorAll('#navList a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
+    });
+  });
+
+  function filterDocs() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.card');
+    const chapters = document.querySelectorAll('section.chapter');
+    const status = document.getElementById('searchStatus');
+
+    if (!q) {
+      cards.forEach(c => c.classList.remove('hidden-by-search'));
+      chapters.forEach(s => s.classList.remove('hidden-by-search'));
+      status.style.display = 'none';
+      return;
+    }
+
+    let hitCount = 0;
+    chapters.forEach(sec => {
+      const secCards = sec.querySelectorAll('.card');
+      let secHasHit = false;
+      secCards.forEach(card => {
+        const match = card.textContent.toLowerCase().includes(q);
+        card.classList.toggle('hidden-by-search', !match);
+        if (match) { secHasHit = true; hitCount++; }
+      });
+      sec.classList.toggle('hidden-by-search', !secHasHit);
+    });
+
+    status.style.display = 'block';
+    status.textContent = hitCount > 0
+      ? `「${q}」の検索結果：${hitCount} 件の項目が見つかりました`
+      : `「${q}」に一致する項目は見つかりませんでした`;
+  }
+
+  const sections = document.querySelectorAll('section.chapter');
+  const navLinks = document.querySelectorAll('#navList a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 90) current = sec.getAttribute('id');
+    });
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
