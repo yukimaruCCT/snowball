@@ -5,9 +5,9 @@ MT5専用の裁量トレード補助・半自動シナリオエントリー統�
 ## 📖 操作マニュアル（別タブで開く）
 
 各パネルの詳しい使い方や機能解説は、以下のWebマニュアルをご覧ください。  
-（※リンクを **Ctrl + クリック** または **ホイールクリック**、**右クリックし新しいタブ、新しいウィンドウで開く** をすると別タブで開けます）
+（※リンクを **Ctrl + クリック** または **ホイールクリック** すると別タブで開けます）
 
-- 🌐 **[webマニュアルを開く（GitHub Pages）](https://yukimarucct.github.io/snowball/manual/manual.html)**
+- 🌐 **[Webマニュアルを開く（GitHub Pages）](https://yukimarucct.github.io/snowball/manual/manual.html)**
 
 ---
 
